@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Cog Crash - Free HTML5 Game</title>
+<meta name="description" content="Play Cog Crash - Swipe to launch a gear that breaks bricks, with the environment's colors transitioning dynamically.">
+<meta name="theme-color" content="#0f0f1a">
+<link rel="canonical" href="https://balinti.github.io/cog-crash/">
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cog Crash - Free HTML5 Game">
+<meta property="og:description" content="Play Cog Crash - Swipe to launch a gear that breaks bricks, with the environment's colors transitioning dynamically.">
+<meta property="og:url" content="https://balinti.github.io/cog-crash/">
+<meta property="og:image" content="https://balinti.github.io/cog-crash/og.svg">
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cog Crash - Free HTML5 Game">
+<meta name="twitter:description" content="Play Cog Crash - Swipe to launch a gear that breaks bricks, with the environment's colors transitioning dynamically.">
+<meta name="twitter:image" content="https://balinti.github.io/cog-crash/og.svg">
+<!-- AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4099346100621490" crossorigin="anonymous"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#0a0a14;color:#fff;font-family:'Segoe UI',Arial,sans-serif;overflow-x:hidden}
+body{display:flex;flex-direction:column;align-items:center;min-height:100vh}
+header{width:100%;max-width:520px;padding:12px 16px 4px;text-align:center}
+header h1{font-size:1.4rem;font-weight:900;background:linear-gradient(135deg,#ff6b35,#f7c59f);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:1px}
+header p{font-size:0.75rem;color:#888;margin-top:2px}
+#game-wrap{position:relative;width:100%;max-width:420px;display:flex;justify-content:center;align-items:center;margin:8px 0}
+canvas{display:block;touch-action:none;border-radius:12px;box-shadow:0 0 40px #ff6b3530}
+#info{width:100%;max-width:420px;padding:10px 16px}
+.section{background:#12122099;border:1px solid #ffffff12;border-radius:10px;padding:12px 16px;margin-bottom:10px}
+.section h2{font-size:0.95rem;color:#ff6b35;margin-bottom:6px;font-weight:700}
+.section p,.section li{font-size:0.8rem;color:#aaa;line-height:1.55}
+.section ul,.section ol{padding-left:18px}
+.section li{margin-bottom:3px}
+.faq-q{font-weight:700;color:#ccc;margin-top:8px;font-size:0.82rem}
+.faq-a{color:#999;font-size:0.8rem;margin-bottom:4px}
+footer{width:100%;max-width:420px;padding:8px 16px 24px;text-align:center;font-size:0.72rem;color:#555}
+footer a{color:#777;text-decoration:none}
+footer a:hover{color:#ff6b35}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚙ COG CRASH</h1>
+  <p>Bite Shot — Aim, Fire, Grind &amp; Score!</p>
+</header>
+
+<div id="game-wrap">
+  <canvas id="gc"></canvas>
+</div>
+
+<div id="info">
+  <div class="section">
+    <h2>How to Play</h2>
+    <ol>
+      <li>Tap &amp; drag to aim your spinning gear.</li>
+      <li>Release to fire — you have a timed shot!</li>
+      <li>Destroy as many bricks as possible before time runs out.</li>
+      <li>After each shot the board shifts down — new row appears on top.</li>
+      <li>If bricks reach the bottom line, it's Game Over!</li>
+    </ol>
+  </div>
+  <div class="section">
+    <h2>Special Mechanics</h2>
+    <ul>
+      <li><strong style="color:#ff6b35">Bite Meter</strong> — Fill it by hitting bricks. When full, the next hit triggers a Grind Burst that pierces in a straight line for massive damage!</li>
+      <li><strong style="color:#f7c59f">Combo Multiplier</strong> — Chain destroys to build your multiplier (up to ×4). Hazard bricks reset it!</li>
+      <li><strong style="color:#2ecc71">CLUTCH!</strong> — Once per run, if bricks cross the death line after a shift, you get 0.75s to destroy a bottom-row brick and survive!</li>
+    </ul>
+  </div>
+  <div class="section">
+    <h2>Brick Types</h2>
+    <ul>
+      <li><span style="color:#e74c3c">■ Red</span> — Standard (1 HP)</li>
+      <li><span style="color:#3498db">■ Blue</span> — Tough (3 HP)</li>
+      <li><span style="color:#9b59b6">■ Purple</span> — Armored (5 HP)</li>
+      <li><span style="color:#f39c12">■ Gold</span> — Bite brick — triggers Grind if meter is full!</li>
+      <li><span style="color:#e67e22">■ Hazard</span> — Resets your combo on destroy</li>
+      <li><span style="color:#1abc9c">■ Bonus</span> — Refills bite meter faster</li>
+    </ul>
+  </div>
+  <div class="section">
+    <h2>Tips &amp; Strategy</h2>
+    <ul>
+      <li>Aim for clusters to maximise collisions per shot.</li>
+      <li>Save your Grind Burst for Armored brick lines.</li>
+      <li>Combos multiply your score — avoid Hazard bricks while on a streak.</li>
+      <li>Watch the shot timer — it shortens as you progress!</li>
+      <li>Challenge a friend with the same seed to compare scores.</li>
+    </ul>
+  </div>
+  <div class="section">
+    <h2>FAQ</h2>
+    <div class="faq-q">Does my high score save?</div>
+    <div class="faq-a">Yes! Your best score is stored locally in your browser via localStorage.</div>
+    <div class="faq-q">What is the "seed" in the share link?</div>
+    <div class="faq-a">Sharing with a seed recreates the same brick layout so you can challenge friends to beat your exact run.</div>
+    <div class="faq-q">Is the game mobile-friendly?</div>
+    <div class="faq-a">Fully! Touch controls are supported on any device.</div>
+    <div class="faq-q">How fast does difficulty increase?</div>
+    <div class="faq-a">Shot timer shortens, more armored/hazard bricks appear, and rows are denser after every 5 shots.</div>
+  </div>
+</div>
+
+<footer>
+  <a href="https://balinti.github.io/cog-crash/">Cog Crash</a> &bull;
+  <a href="https://balinti.github.io">More Games</a> &bull;
+  Made with ❤ &amp; vanilla JS
+</footer>
+
+<script>
+(function(){
+"use strict";
+
+// ─── Constants ─────────────────────────────────────────────
+const W=420, H=750;
+const COLS=7, ROWS_VIS=10;
+const BW=Math.floor(W/COLS), BH=36;
+const TOP_PAD=90, DEATH_Y=H-80;
+const GEAR_R=18;
+const STEP=1/120;
+const LS_KEY='cc_best';
+
+// Brick type defs
+const BTYPES={
+  normal:{hp:1,color:'#e74c3c',label:''},
+  tough:{hp:3,color:'#3498db',label:'3'},
+  armor:{hp:5,color:'#9b59b6',label:'5'},
+  bite:{hp:2,color:'#f39c12',label:'B'},
+  hazard:{hp:1,color:'#e67e22',label:'!'},
+  bonus:{hp:1,color:'#1abc9c',label:'+'},
+};
+
+// ─── Seeded RNG ─────────────────────────────────────────────
+function mkRng(seed){
+  let s=seed>>>0;
+  return function(){
+    s=(s^(s<<13))>>>0;
+    s=(s^(s>>17))>>>0;
+    s=(s^(s<<5))>>>0;
+    return (s>>>0)/4294967296;
+  };
+}
+
+// ─── URL Params ─────────────────────────────────────────────
+const urlp=new URLSearchParams(location.search);
+let initSeed=urlp.has('seed')?parseInt(urlp.get('seed')):(Math.random()*2147483647|0);
+
+// ─── Canvas Setup ───────────────────────────────────────────
+const canvas=document.getElementById('gc');
+const ctx=canvas.getContext('2d');
+const dpr=window.devicePixelRatio||1;
+
+function resizeCanvas(){
+  const wrap=document.getElementById('game-wrap');
+  const side=Math.min(wrap.clientWidth,420);
+  const h=Math.min(window.innerHeight*0.72,750);
+  const scale=Math.min(side/W, h/H);
+  canvas.style.width=(W*scale)+'px';
+  canvas.style.height=(H*scale)+'px';
+  canvas.width=W*dpr;
+  canvas.height=H*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+resizeCanvas();
+window.addEventListener('resize',resizeCanvas);
+
+// ─── Game State ─────────────────────────────────────────────
+let state='start';
+let best=parseInt(localStorage.getItem(LS_KEY)||'0');
+let score, shots, combo, comboMax, biteCharge, biteFull;
+let gear, bricks, particles;
+let shotTimer, shotDuration;
+let shakeAmt, shakeT;
+let clutchAvail, clutchActive, clutchTimer;
+let hueShift;
+let rng;
+let seed;
+let aimActive, aimX, aimY, aimStartX, aimStartY;
+let grindActive, grindLine;
+let phaseScore; // track score for difficulty
+
+function initGame(s){
+  seed=s||initSeed;
+  rng=mkRng(seed);
+  score=0; shots=0; combo=0; comboMax=1; biteCharge=0; biteFull=false;
+  shakeAmt=0; shakeT=0;
+  clutchAvail=true; clutchActive=false; clutchTimer=0;
+  hueShift=0; phaseScore=0;
+  particles=[];
+  bricks=[];
+  grindActive=false; grindLine=null;
+  aimActive=false;
+
+  // spawn initial rows
+  for(let r=0;r<5;r++) spawnRow(r, true);
+
+  gear=null;
+  shotDuration=3.0;
+  shotTimer=0;
+  state='playing';
+  startAim();
+}
+
+function startAim(){
+  gear=null;
+  aimActive=false;
+  grindActive=false;
+  // Increment shot count, tune duration
+  shots++;
+  const phase=Math.floor(shots/5);
+  shotDuration=Math.max(2.0, 3.0 - phase*0.1);
+}
+
+function spawnRow(rowIdx, init){
+  // rowIdx=0 is top
+  const phase=Math.floor(shots/5);
+  for(let c=0;c<COLS;c++){
+    if(rng()<0.18) continue; // gap
+    const t=pickType(phase);
+    bricks.push({
+      col:c, row:rowIdx,
+      x:c*BW, y:TOP_PAD+rowIdx*BH,
+      w:BW-3, h:BH-3,
+      hp:BTYPES[t].hp, maxHp:BTYPES[t].hp,
+      type:t, color:BTYPES[t].color, label:BTYPES[t].label,
+      flash:0, dead:false
+    });
+  }
+}
+
+function pickType(phase){
+  const r=rng();
+  if(phase<2){
+    if(r<0.65) return 'normal';
+    if(r<0.80) return 'tough';
+    if(r<0.87) return 'bite';
+    if(r<0.94) return 'hazard';
+    return 'bonus';
+  } else if(phase<5){
+    if(r<0.45) return 'normal';
+    if(r<0.68) return 'tough';
+    if(r<0.80) return 'armor';
+    if(r<0.88) return 'bite';
+    if(r<0.93) return 'hazard';
+    return 'bonus';
+  } else {
+    if(r<0.30) return 'normal';
+    if(r<0.52) return 'tough';
+    if(r<0.72) return 'armor';
+    if(r<0.82) return 'bite';
+    if(r<0.88) return 'hazard';
+    return 'bonus';
+  }
+}
+
+// ─── Physics ─────────────────────────────────────────────────
+let acc=0, last=0;
+
+function fireGear(angle, speed){
+  gear={
+    x: W/2,
+    y: DEATH_Y-GEAR_R-5,
+    vx: Math.cos(angle)*speed,
+    vy: Math.sin(angle)*speed,
+    angle:0, spin:0.15,
+    alive:true, timer:0
+  };
+  shotTimer=shotDuration;
+}
+
+function updateGear(dt){
+  if(!gear||!gear.alive) return;
+  gear.timer+=dt;
+  shotTimer-=dt;
+  gear.x+=gear.vx*dt*60;
+  gear.y+=gear.vy*dt*60;
+  gear.angle+=gear.spin;
+
+  // Wall bounce
+  if(gear.x-GEAR_R<0){gear.x=GEAR_R;gear.vx=Math.abs(gear.vx);}
+  if(gear.x+GEAR_R>W){gear.x=W-GEAR_R;gear.vx=-Math.abs(gear.vx);}
+  if(gear.y-GEAR_R<TOP_PAD-10){gear.y=TOP_PAD-10;gear.vy=Math.abs(gear.vy);}
+
+  // Bottom = end shot
+  if(gear.y+GEAR_R>DEATH_Y){
+    endShot();
+    return;
+  }
+
+  // Timer expired
+  if(shotTimer<=0){
+    endShot();
+    return;
+  }
+
+  // Grind burst
+  if(grindActive && grindLine){
+    doGrind(dt);
+    return;
+  }
+
+  // Brick collision
+  for(let b of bricks){
+    if(b.dead) continue;
+    if(circleRect(gear.x,gear.y,GEAR_R, b.x,b.y,b.w,b.h)){
+      hitBrick(b, gear);
+      resolveGearBrick(gear, b);
+    }
+  }
+}
+
+function circleRect(cx,cy,cr, rx,ry,rw,rh){
+  const nx=Math.max(rx, Math.min(cx, rx+rw));
+  const ny=Math.max(ry, Math.min(cy, ry+rh));
+  const dx=cx-nx, dy=cy-ny;
+  return dx*dx+dy*dy < cr*cr;
+}
+
+function resolveGearBrick(g, b){
+  // Simple normal-based bounce
+  const bCx=b.x+b.w/2, bCy=b.y+b.h/2;
+  const dx=g.x-bCx, dy=g.y-bCy;
+  const overlapX=(b.w/2+GEAR_R)-Math.abs(dx);
+  const overlapY=(b.h/2+GEAR_R)-Math.abs(dy);
+  if(overlapX<overlapY){
+    g.vx=Math.sign(dx)*Math.abs(g.vx);
+    g.x+=Math.sign(dx)*overlapX*0.5;
+  } else {
+    g.vy=Math.sign(dy)*Math.abs(g.vy);
+    g.y+=Math.sign(dy)*overlapY*0.5;
+  }
+}
+
+function hitBrick(b, g){
+  const dmg = grindActive ? 99 : 1;
+  b.hp-=dmg;
+  b.flash=0.3;
+
+  // Bite charge
+  if(b.type==='bonus') biteCharge=Math.min(1, biteCharge+0.35);
+  else biteCharge=Math.min(1, biteCharge+0.12);
+
+  if(biteCharge>=1 && !biteFull){
+    biteFull=true;
+  }
+
+  spawnParticles(b.x+b.w/2, b.y+b.h/2, b.color, 6);
+
+  if(b.hp<=0){
+    b.dead=true;
+    spawnParticles(b.x+b.w/2, b.y+b.h/2, b.color, 12);
+    const pts=scoreBrick(b);
+    score+=pts;
+    phaseScore+=pts;
+
+    // Bite trigger
+    if(b.type==='bite' && biteFull && !grindActive){
+      triggerGrind(g);
+    }
+
+    // Hazard = reset combo
+    if(b.type==='hazard'){
+      combo=0; comboMax=1;
+    } else {
+      combo++;
+      comboMax=Math.min(4, 1+Math.floor(combo/4));
+    }
+  }
+}
+
+function scoreBrick(b){
+  const base={normal:10, tough:30, armor:60, bite:25, hazard:5, bonus:15};
+  return (base[b.type]||10)*comboMax;
+}
+
+function triggerGrind(g){
+  if(!g) return;
+  grindActive=true;
+  // grind direction = current gear velocity normalized
+  const spd=Math.sqrt(g.vx*g.vx+g.vy*g.vy);
+  grindLine={
+    x:g.x, y:g.y,
+    dx:g.vx/spd, dy:g.vy/spd,
+    t:0, dur:0.6
+  };
+  biteCharge=0; biteFull=false;
+  shakeAmt=4; shakeT=0.3;
+  // Bump velocity for dramatic effect
+  g.vx*=1.6; g.vy*=1.6;
+}
+
+function doGrind(dt){
+  if(!grindLine||!gear) return;
+  grindLine.t+=dt;
+  // Move gear at high speed along line
+  gear.x+=grindLine.dx*800*dt;
+  gear.y+=grindLine.dy*800*dt;
+  gear.spin=0.5;
+
+  for(let b of bricks){
+    if(b.dead) continue;
+    if(circleRect(gear.x,gear.y,GEAR_R+4, b.x,b.y,b.w,b.h)){
+      hitBrick(b, gear);
+    }
+  }
+
+  if(grindLine.t>=grindLine.dur || gear.x<0||gear.x>W||gear.y<TOP_PAD-10){
+    grindActive=false;
+    grindLine=null;
+    // Restore normal bounce direction
+    if(gear){
+      gear.vx=(Math.random()<0.5?1:-1)*Math.abs(gear.vx)*0.6;
+      gear.vy=-Math.abs(gear.vy)*0.6;
+    }
+  }
+}
+
+function endShot(){
+  if(!gear) return;
+  gear.alive=false;
+  gear=null;
+  grindActive=false;
+  // Remove dead bricks
+  bricks=bricks.filter(b=>!b.dead);
+  // Shift all bricks down 1 row
+  for(let b of bricks){
+    b.row++;
+    b.y+=BH;
+  }
+  // Check death
+  const crossed=bricks.filter(b=>b.y+b.h>DEATH_Y);
+  if(crossed.length>0){
+    if(clutchAvail){
+      clutchAvail=false;
+      clutchActive=true;
+      clutchTimer=0.75;
+      // spawn new row at top regardless
+      spawnRow(0, false);
+    } else {
+      gameOver();
+      return;
+    }
+  } else {
+    // Spawn new row at top (row 0)
+    spawnRow(0, false);
+    startAim();
+  }
+}
+
+function updateClutch(dt){
+  if(!clutchActive) return;
+  clutchTimer-=dt;
+  // Check if any bottom-row brick was destroyed
+  const bottomBricks=bricks.filter(b=>b.y+b.h>DEATH_Y);
+  const anyDestroyed=bricks.filter(b=>b.dead && b.y+b.h>DEATH_Y-BH);
+  if(anyDestroyed.length>0 || bottomBricks.length===0){
+    clutchActive=false;
+    bricks=bricks.filter(b=>!b.dead);
+    startAim();
+    return;
+  }
+  if(clutchTimer<=0){
+    gameOver();
+  }
+}
+
+function gameOver(){
+  if(score>best){
+    best=score;
+    localStorage.setItem(LS_KEY, best);
+  }
+  state='gameover';
+  shakeAmt=10; shakeT=0.5;
+}
+
+// ─── Particles ───────────────────────────────────────────────
+function spawnParticles(x,y,color,n){
+  for(let i=0;i<n;i++){
+    const angle=Math.random()*Math.PI*2;
+    const spd=1+Math.random()*3;
+    particles.push({
+      x,y,
+      vx:Math.cos(angle)*spd,
+      vy:Math.sin(angle)*spd,
+      life:0.6+Math.random()*0.4,
+      maxLife:0,
+      r:3+Math.random()*4,
+      color
+    });
+    particles[particles.length-1].maxLife=particles[particles.length-1].life;
+  }
+}
+
+function updateParticles(dt){
+  for(let p of particles){
+    p.x+=p.vx*60*dt;
+    p.y+=p.vy*60*dt;
+    p.vy+=0.08;
+    p.life-=dt;
+  }
+  particles=particles.filter(p=>p.life>0);
+}
+
+// ─── Draw ────────────────────────────────────────────────────
+function draw(){
+  ctx.save();
+  // Screen shake
+  if(shakeAmt>0){
+    const sx=(Math.random()-0.5)*shakeAmt*2;
+    const sy=(Math.random()-0.5)*shakeAmt*2;
+    ctx.translate(sx,sy);
+    shakeT-=1/60;
+    if(shakeT<=0) shakeAmt=0;
+  }
+
+  // Background
+  const bgGrad=ctx.createLinearGradient(0,0,W,H);
+  bgGrad.addColorStop(0,`hsl(${240+hueShift},40%,8%)`);
+  bgGrad.addColorStop(1,`hsl(${260+hueShift},50%,5%)`);
+  ctx.fillStyle=bgGrad;
+  ctx.fillRect(0,0,W,H);
+
+  if(state==='start'){
+    drawStart();
+  } else if(state==='playing'){
+    drawGame();
+  } else {
+    drawGame();
+    drawGameOver();
+  }
+  ctx.restore();
+}
+
+function drawStart(){
+  // Grid decoration
+  drawGrid();
+
+  ctx.save();
+  ctx.textAlign='center';
+
+  // Gear icon
+  drawGearIcon(W/2, H/2-80, 55, 0);
+
+  // Title
+  ctx.font='bold 52px "Arial Black",Arial';
+  ctx.fillStyle='#fff';
+  ctx.shadowColor='#ff6b35';
+  ctx.shadowBlur=20;
+  ctx.fillText('COG CRASH',W/2,H/2+10);
+  ctx.shadowBlur=0;
+
+  ctx.font='bold 18px Arial';
+  ctx.fillStyle='#ff6b35';
+  ctx.fillText('BITE SHOT',W/2,H/2+38);
+
+  ctx.font='14px Arial';
+  ctx.fillStyle='#aaa';
+  ctx.fillText('Aim • Fire • Grind • Score',W/2,H/2+62);
+
+  // Best
+  if(best>0){
+    ctx.font='13px Arial';
+    ctx.fillStyle='#f7c59f';
+    ctx.fillText('Best: '+best,W/2,H/2+90);
+  }
+
+  // Tap to start
+  const pulse=0.7+0.3*Math.sin(Date.now()/400);
+  ctx.globalAlpha=pulse;
+  ctx.font='bold 17px Arial';
+  ctx.fillStyle='#fff';
+  ctx.fillText('TAP TO START',W/2,H/2+140);
+  ctx.globalAlpha=1;
+
+  ctx.restore();
+}
+
+function drawGame(){
+  drawGrid();
+
+  // Death line
+  ctx.strokeStyle='#e74c3c88';
+  ctx.lineWidth=2;
+  ctx.setLineDash([8,4]);
+  ctx.beginPath();
+  ctx.moveTo(0,DEATH_Y);
+  ctx.lineTo(W,DEATH_Y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Danger zone shading
+  const dg=ctx.createLinearGradient(0,DEATH_Y,0,H);
+  dg.addColorStop(0,'#e74c3c18');
+  dg.addColorStop(1,'#e74c3c08');
+  ctx.fillStyle=dg;
+  ctx.fillRect(0,DEATH_Y,W,H-DEATH_Y);
+
+  // Bricks
+  for(let b of bricks){
+    if(b.dead) continue;
+    drawBrick(b);
+  }
+
+  // Gear
+  if(gear && gear.alive){
+    drawGearSprite(gear.x, gear.y, gear.angle);
+  }
+
+  // Aim line
+  if(state==='playing' && aimActive && !gear){
+    drawAimLine();
+  }
+
+  // Particles
+  for(let p of particles){
+    const a=p.life/p.maxLife;
+    ctx.globalAlpha=a*0.85;
+    ctx.fillStyle=p.color;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r*a,0,Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha=1;
+  }
+
+  // HUD
+  drawHUD();
+
+  // Clutch overlay
+  if(clutchActive){
+    const a=Math.min(1, clutchTimer/0.75*0.9);
+    ctx.save();
+    ctx.globalAlpha=0.7;
+    ctx.fillStyle='#e74c3c';
+    ctx.fillRect(0,DEATH_Y-3,W,3);
+    ctx.globalAlpha=a;
+    ctx.fillStyle='#e74c3c22';
+    ctx.fillRect(0,0,W,H);
+    ctx.globalAlpha=1;
+    ctx.textAlign='center';
+    ctx.font='bold 38px "Arial Black",Arial';
+    const pulse2=0.8+0.2*Math.sin(Date.now()/100);
+    ctx.fillStyle=`rgba(231,76,60,${pulse2})`;
+    ctx.shadowColor='#fff';
+    ctx.shadowBlur=12;
+    ctx.fillText('CLUTCH!',W/2,H/2);
+    ctx.shadowBlur=0;
+    ctx.font='14px Arial';
+    ctx.fillStyle='#fff';
+    ctx.fillText('Destroy a bottom brick to survive!',W/2,H/2+35);
+    ctx.fillText(`${clutchTimer.toFixed(2)}s`,W/2,H/2+60);
+    ctx.restore();
+  }
+}
+
+function drawBrick(b){
+  ctx.save();
+  const x=b.x+1.5, y=b.y+1.5, w=b.w-3, h=b.h-3;
+
+  // Flash
+  if(b.flash>0){
+    ctx.globalAlpha=0.6+0.4*(1-b.flash/0.3);
+    b.flash=Math.max(0,b.flash-1/60);
+  }
+
+  // Body gradient
+  const grad=ctx.createLinearGradient(x,y,x,y+h);
+  grad.addColorStop(0, lighten(b.color,20));
+  grad.addColorStop(1, b.color);
+  ctx.fillStyle=grad;
+  ctx.beginPath();
+  ctx.roundRect(x,y,w,h,4);
+  ctx.fill();
+
+  // HP cracks
+  if(b.maxHp>1){
+    const frac=b.hp/b.maxHp;
+    if(frac<1){
+      ctx.strokeStyle='rgba(0,0,0,0.5)';
+      ctx.lineWidth=1.5;
+      const cracks=Math.floor((1-frac)*3)+1;
+      for(let i=0;i<cracks;i++){
+        ctx.beginPath();
+        ctx.moveTo(x+w*0.2+i*w*0.2, y);
+        ctx.lineTo(x+w*0.35+i*w*0.15, y+h);
+        ctx.stroke();
+      }
+    }
+    // HP label
+    ctx.fillStyle='#fff';
+    ctx.font=`bold 11px Arial`;
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(b.hp, x+w/2, y+h/2);
+  }
+
+  // Special label
+  if(b.label){
+    ctx.fillStyle='#fff';
+    ctx.font=`bold 11px Arial`;
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    if(b.maxHp===1) ctx.fillText(b.label, x+w/2, y+h/2);
+  }
+
+  // Bite brick glow
+  if(b.type==='bite'){
+    ctx.shadowColor='#f39c12';
+    ctx.shadowBlur=8;
+    ctx.strokeStyle='#f39c1288';
+    ctx.lineWidth=1.5;
+    ctx.beginPath();
+    ctx.roundRect(x,y,w,h,4);
+    ctx.stroke();
+    ctx.shadowBlur=0;
+  }
+
+  // Border
+  ctx.strokeStyle='rgba(255,255,255,0.1)';
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.roundRect(x,y,w,h,4);
+  ctx.stroke();
+
+  ctx.globalAlpha=1;
+  ctx.restore();
+}
+
+function drawGearSprite(x, y, angle){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+
+  const R=GEAR_R, teeth=8, toothH=6;
+  const innerR=R*0.6;
+
+  ctx.shadowColor='#ff6b35';
+  ctx.shadowBlur=grindActive?16:8;
+
+  // Teeth
+  const grad=ctx.createRadialGradient(0,0,innerR,0,0,R+toothH);
+  grad.addColorStop(0,'#ff8c42');
+  grad.addColorStop(1,'#e05a00');
+  ctx.fillStyle=grad;
+
+  ctx.beginPath();
+  for(let i=0;i<teeth;i++){
+    const a0=(i/teeth)*Math.PI*2;
+    const a1=((i+0.4)/teeth)*Math.PI*2;
+    const a2=((i+0.6)/teeth)*Math.PI*2;
+    const a3=((i+1)/teeth)*Math.PI*2;
+    ctx.lineTo(Math.cos(a0)*R, Math.sin(a0)*R);
+    ctx.lineTo(Math.cos(a1)*(R+toothH), Math.sin(a1)*(R+toothH));
+    ctx.lineTo(Math.cos(a2)*(R+toothH), Math.sin(a2)*(R+toothH));
+    ctx.lineTo(Math.cos(a3)*R, Math.sin(a3)*R);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  // Body
+  const bodyGrad=ctx.createRadialGradient(-R*0.2,-R*0.2,1,0,0,R);
+  bodyGrad.addColorStop(0,'#ff9a55');
+  bodyGrad.addColorStop(1,'#c0440a');
+  ctx.fillStyle=bodyGrad;
+  ctx.beginPath();
+  ctx.arc(0,0,R,0,Math.PI*2);
+  ctx.fill();
+
+  // Center hole
+  ctx.fillStyle='#1a0f2e';
+  ctx.beginPath();
+  ctx.arc(0,0,R*0.3,0,Math.PI*2);
+  ctx.fill();
+
+  // Spokes
+  ctx.strokeStyle='#ff6b35aa';
+  ctx.lineWidth=2;
+  for(let i=0;i<4;i++){
+    const a=(i/4)*Math.PI*2;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a)*R*0.3, Math.sin(a)*R*0.3);
+    ctx.lineTo(Math.cos(a)*R*0.9, Math.sin(a)*R*0.9);
+    ctx.stroke();
+  }
+
+  ctx.shadowBlur=0;
+  ctx.restore();
+}
+
+function drawGearIcon(x,y,r,angle){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+  const teeth=8, toothH=r*0.2;
+  ctx.shadowColor='#ff6b35';
+  ctx.shadowBlur=15;
+  const grad=ctx.createRadialGradient(0,0,r*0.4,0,0,r+toothH);
+  grad.addColorStop(0,'#ff8c42');
+  grad.addColorStop(1,'#e05a00');
+  ctx.fillStyle=grad;
+  ctx.beginPath();
+  for(let i=0;i<teeth;i++){
+    const a0=(i/teeth)*Math.PI*2;
+    const a1=((i+0.4)/teeth)*Math.PI*2;
+    const a2=((i+0.6)/teeth)*Math.PI*2;
+    const a3=((i+1)/teeth)*Math.PI*2;
+    ctx.lineTo(Math.cos(a0)*r, Math.sin(a0)*r);
+    ctx.lineTo(Math.cos(a1)*(r+toothH), Math.sin(a1)*(r+toothH));
+    ctx.lineTo(Math.cos(a2)*(r+toothH), Math.sin(a2)*(r+toothH));
+    ctx.lineTo(Math.cos(a3)*r, Math.sin(a3)*r);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle='#c0440a';
+  ctx.beginPath();
+  ctx.arc(0,0,r,0,Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle='#1a0f2e';
+  ctx.beginPath();
+  ctx.arc(0,0,r*0.3,0,Math.PI*2);
+  ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.restore();
+}
+
+function drawAimLine(){
+  if(!aimStartX) return;
+  const dx=aimX-aimStartX, dy=aimY-aimStartY;
+  const len=Math.sqrt(dx*dx+dy*dy);
+  if(len<10) return;
+  const nx=dx/len, ny=dy/len;
+  // Draw dashed trajectory from launch point
+  const lx=W/2, ly=DEATH_Y-GEAR_R-5;
+  const fx=-nx, fy=-ny; // fire direction is opposite of drag
+
+  ctx.save();
+  ctx.strokeStyle='#ff6b3566';
+  ctx.lineWidth=2;
+  ctx.setLineDash([6,6]);
+  ctx.beginPath();
+  ctx.moveTo(lx,ly);
+  ctx.lineTo(lx+fx*120, ly+fy*120);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Ghost gear
+  ctx.globalAlpha=0.4;
+  drawGearSprite(lx+fx*80, ly+fy*80, Date.now()/200);
+  ctx.globalAlpha=1;
+  ctx.restore();
+}
+
+function drawHUD(){
+  ctx.save();
+  ctx.textAlign='center';
+
+  // Score
+  ctx.font='bold 26px "Arial Black",Arial';
+  ctx.fillStyle='#fff';
+  ctx.shadowColor='#ff6b35';
+  ctx.shadowBlur=10;
+  ctx.fillText(score, W/2, 32);
+  ctx.shadowBlur=0;
+
+  ctx.font='11px Arial';
+  ctx.fillStyle='#888';
+  ctx.fillText('SCORE', W/2, 46);
+
+  // Best
+  ctx.textAlign='right';
+  ctx.font='12px Arial';
+  ctx.fillStyle='#f7c59f';
+  ctx.fillText('Best: '+best, W-10, 28);
+
+  // Combo
+  ctx.textAlign='left';
+  if(comboMax>1){
+    ctx.font='bold 14px Arial';
+    ctx.fillStyle=`hsl(${40+comboMax*15},100%,60%)`;
+    ctx.fillText('×'+comboMax+' COMBO', 10, 28);
+  }
+
+  // Shot timer bar
+  if(gear && gear.alive){
+    const frac=Math.max(0, shotTimer/shotDuration);
+    const bw=W-20, bh=5;
+    const bx=10, by=55;
+    ctx.fillStyle='#ffffff18';
+    ctx.beginPath(); ctx.roundRect(bx,by,bw,bh,3); ctx.fill();
+    const col=frac>0.4?'#2ecc71':frac>0.2?'#f39c12':'#e74c3c';
+    ctx.fillStyle=col;
+    ctx.beginPath(); ctx.roundRect(bx,by,bw*frac,bh,3); ctx.fill();
+  }
+
+  // Bite meter
+  const bmW=90, bmH=12;
+  const bmX=W/2-bmW/2, bmY=64;
+  ctx.fillStyle='#ffffff18';
+  ctx.beginPath(); ctx.roundRect(bmX,bmY,bmW,bmH,6); ctx.fill();
+  const bmColor=biteFull?'#f39c12':'#ff6b35';
+  ctx.fillStyle=bmColor;
+  if(biteFull){
+    ctx.shadowColor='#f39c12';
+    ctx.shadowBlur=8;
+  }
+  ctx.beginPath(); ctx.roundRect(bmX,bmY,bmW*biteCharge,bmH,6); ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.font='9px Arial';
+  ctx.textAlign='center';
+  ctx.fillStyle=biteFull?'#fff':'#ccc';
+  ctx.fillText(biteFull?'⚡ GRIND READY':'BITE', W/2, bmY+bmH-1);
+
+  // Grind active flash
+  if(grindActive){
+    const pulse=0.5+0.5*Math.sin(Date.now()/60);
+    ctx.globalAlpha=pulse;
+    ctx.font='bold 22px Arial';
+    ctx.fillStyle='#f39c12';
+    ctx.textAlign='center';
+    ctx.fillText('⚙ GRINDING!', W/2, 90);
+    ctx.globalAlpha=1;
+  }
+
+  ctx.restore();
+}
+
+function drawGameOver(){
+  ctx.save();
+  ctx.fillStyle='rgba(10,10,20,0.85)';
+  ctx.fillRect(0,0,W,H);
+
+  ctx.textAlign='center';
+
+  ctx.font='bold 48px "Arial Black",Arial';
+  ctx.fillStyle='#e74c3c';
+  ctx.shadowColor='#e74c3c';
+  ctx.shadowBlur=20;
+  ctx.fillText('GAME OVER',W/2,H/2-80);
+  ctx.shadowBlur=0;
+
+  ctx.font='bold 32px Arial';
+  ctx.fillStyle='#fff';
+  ctx.fillText('Score: '+score,W/2,H/2-20);
+
+  ctx.font='18px Arial';
+  ctx.fillStyle='#f7c59f';
+  ctx.fillText('Best: '+best,W/2,H/2+18);
+
+  if(score===best && score>0){
+    ctx.font='bold 16px Arial';
+    ctx.fillStyle='#f39c12';
+    ctx.shadowColor='#f39c12';
+    ctx.shadowBlur=10;
+    ctx.fillText('🏆 NEW HIGH SCORE!',W/2,H/2+48);
+    ctx.shadowBlur=0;
+  }
+
+  // Tap to retry
+  const p=0.7+0.3*Math.sin(Date.now()/400);
+  ctx.globalAlpha=p;
+  ctx.font='bold 18px Arial';
+  ctx.fillStyle='#fff';
+  ctx.fillText('TAP TO RETRY',W/2,H/2+110);
+  ctx.globalAlpha=1;
+
+  // Share button area (drawn as rect for pointer testing)
+  const sbx=W/2-70, sby=H/2+130, sbw=140, sbh=38;
+  ctx.fillStyle='#ff6b35';
+  ctx.beginPath();
+  ctx.roundRect(sbx,sby,sbw,sbh,8);
+  ctx.fill();
+  ctx.font='bold 14px Arial';
+  ctx.fillStyle='#fff';
+  ctx.fillText('Challenge Friend ↗',W/2,sby+sbh/2+5);
+
+  ctx.restore();
+}
+
+function drawGrid(){
+  ctx.strokeStyle='#ffffff05';
+  ctx.lineWidth=1;
+  for(let c=0;c<=COLS;c++){
+    ctx.beginPath();
+    ctx.moveTo(c*BW,TOP_PAD);
+    ctx.lineTo(c*BW,DEATH_Y);
+    ctx.stroke();
+  }
+  const rowCount=Math.ceil((DEATH_Y-TOP_PAD)/BH);
+  for(let r=0;r<=rowCount;r++){
+    ctx.beginPath();
+    ctx.moveTo(0,TOP_PAD+r*BH);
+    ctx.lineTo(W,TOP_PAD+r*BH);
+    ctx.stroke();
+  }
+}
+
+// ─── Color helpers ───────────────────────────────────────────
+function lighten(hex, pct){
+  let r=parseInt(hex.slice(1,3),16);
+  let g=parseInt(hex.slice(3,5),16);
+  let b=parseInt(hex.slice(5,7),16);
+  r=Math.min(255,r+pct); g=Math.min(255,g+pct); b=Math.min(255,b+pct);
+  return `rgb(${r|0},${g|0},${b|0})`;
+}
+
+// ─── Share ───────────────────────────────────────────────────
+function doShare(){
+  const url=`https://balinti.github.io/cog-crash/?seed=${seed}&score=${score}`;
+  if(navigator.share){
+    navigator.share({title:'Cog Crash',text:`I scored ${score} in Cog Crash! Can you beat me?`,url}).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(url).then(()=>alert('Challenge link copied!')).catch(()=>prompt('Copy this link:',url));
+  }
+}
+
+// ─── Input ───────────────────────────────────────────────────
+function getCanvasPos(e){
+  const rect=canvas.getBoundingClientRect();
+  const sx=W/parseFloat(canvas.style.width||W);
+  const sy=H/parseFloat(canvas.style.height||H);
+  const cx=(e.clientX||e.touches&&e.touches[0].clientX)-rect.left;
+  const cy=(e.clientY||e.touches&&e.touches[0].clientY)-rect.top;
+  return {x:cx*sx, y:cy*sy};
+}
+
+canvas.addEventListener('pointerdown', e=>{
+  e.preventDefault();
+  const pos=getCanvasPos(e);
+  if(state==='start'){
+    initGame(initSeed);
+    return;
+  }
+  if(state==='gameover'){
+    // Check share button
+    const sbx=W/2-70, sby=H/2+130, sbw=140, sbh=38;
+    if(pos.x>=sbx&&pos.x<=sbx+sbw&&pos.y>=sby&&pos.y<=sby+sbh){
+      doShare(); return;
+    }
+    initGame((Math.random()*2147483647|0));
+    return;
+  }
+  if(state==='playing' && !gear){
+    aimActive=true;
+    aimStartX=pos.x; aimStartY=pos.y;
+    aimX=pos.x; aimY=pos.y;
+  }
+});
+
+canvas.addEventListener('pointermove', e=>{
+  e.preventDefault();
+  if(!aimActive) return;
+  const pos=getCanvasPos(e);
+  aimX=pos.x; aimY=pos.y;
+});
+
+canvas.addEventListener('pointerup', e=>{
+  e.preventDefault();
+  if(!aimActive||state!=='playing'||gear) return;
+  aimActive=false;
+  const dx=aimX-aimStartX, dy=aimY-aimStartY;
+  const len=Math.sqrt(dx*dx+dy*dy);
+  if(len<5) return;
+  const nx=dx/len, ny=dy/len;
+  const spd=5+Math.min(3, len/50);
+  const phase=Math.floor(shots/5);
+  const finalSpd=spd*(1+phase*0.08);
+  fireGear(Math.atan2(-ny,-nx), finalSpd);
+});
+
+document.addEventListener('keydown', e=>{
+  if(e.code==='Space'||e.code==='Enter'){
+    e.preventDefault();
+    if(state==='start'){ initGame(initSeed); return; }
+    if(state==='gameover'){ initGame((Math.random()*2147483647|0)); return; }
+    // Fire upward
+    if(state==='playing'&&!gear){
+      aimActive=false;
+      fireGear(-Math.PI/2, 6);
+    }
+  }
+});
+
+// ─── Game Loop ───────────────────────────────────────────────
+function loop(ts){
+  requestAnimationFrame(loop);
+  const dt=Math.min((ts-last)/1000, 0.05);
+  last=ts;
+  hueShift=(Date.now()/200)%360;
+
+  if(state==='playing'){
+    acc+=dt;
+    while(acc>=STEP){
+      updateGear(STEP);
+      updateParticles(STEP);
+      updateClutch(STEP);
+      acc-=STEP;
+    }
+  }
+  draw();
+}
+
+requestAnimationFrame(ts=>{ last=ts; requestAnimationFrame(loop); });
+
+})();
+</script>
+</body>
+</html>
